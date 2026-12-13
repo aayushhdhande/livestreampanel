@@ -275,7 +275,7 @@
       width: 100%;
       height: 100%;
       display: grid;
-      padding: 58px 18px 18px 18px;
+      padding: 16px 18px 18px 18px;
       gap: 18px;
       transition: all 0.48s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
@@ -504,7 +504,7 @@
     body.is-mobile-view #dashboard-stage {
       display: flex;
       flex-direction: column;
-      padding: 54px 12px 14px 12px;
+      padding: 14px 10px 14px 10px;
       gap: 12px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -546,14 +546,86 @@
       height: 44vh;
     }
 
-    body.is-mobile-view.mobile-chat-only .chat-slot {
-      height: calc(50vh - 70px);
-      min-height: 240px;
+    /* MOBILE PC-STYLE SIDE-BY-SIDE COMPACT LAYOUT (Both Chats or Compact Both on opposite sides of Clock) */
+    body.is-mobile-view.mobile-dual-split #dashboard-stage:not(.layout-clock-only) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-areas: "youtube clock twitch";
+      align-items: stretch;
+      padding: 10px 6px;
+      gap: 6px;
+      overflow: hidden;
+      height: 100%;
+    }
+    body.is-mobile-view.mobile-dual-split #dashboard-stage:not(.layout-clock-only) .area-clock {
+      order: 0;
+      padding: 0 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.is-mobile-view.mobile-dual-split #dashboard-stage:not(.layout-clock-only) .ref-clock-btn {
+      padding: 6px 4px;
+    }
+    body.is-mobile-view.mobile-dual-split #dashboard-stage:not(.layout-clock-only) .ref-clock-stage {
+      --clock-base-size: clamp(2.1rem, 7.2vw, 4.2rem);
+    }
+    body.is-mobile-view.mobile-dual-split .platform-column {
+      height: 100%;
+      min-height: 0;
+      min-width: 0;
+      gap: 6px;
+    }
+    body.is-mobile-view.mobile-dual-split .stream-slot {
+      flex: 0 0 38%;
+      aspect-ratio: auto;
+      min-height: 96px;
+      max-height: none;
+      border-radius: 12px;
+    }
+    body.is-mobile-view.mobile-dual-split .chat-slot {
+      flex: 1 1 0%;
+      height: auto;
+      min-height: 0;
+      border-radius: 12px;
+    }
+    body.is-mobile-view.mobile-dual-split .panel-header {
+      padding: 4px 6px;
+      font-size: 9.5px;
+      gap: 4px;
+    }
+    body.is-mobile-view.mobile-dual-split .panel-header button,
+    body.is-mobile-view.mobile-dual-split .panel-header a {
+      min-width: 26px;
+      min-height: 26px;
+      padding: 2px 4px;
     }
 
+    /* Mobile Chat-Only Single Chat: Chat on one side, Clock on opposite */
+    body.is-mobile-view.mobile-chat-only.single-chat-active #dashboard-stage:not(.layout-clock-only) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) auto;
+      grid-template-areas: "youtube clock";
+      align-items: stretch;
+      padding: 10px 8px;
+      gap: 8px;
+      overflow: hidden;
+      height: 100%;
+    }
+    body.is-mobile-view.mobile-chat-only.single-chat-active.single-chat-tw #dashboard-stage:not(.layout-clock-only) {
+      grid-template-columns: auto minmax(0, 1.45fr);
+      grid-template-areas: "clock twitch";
+    }
+    body.is-mobile-view.mobile-chat-only.single-chat-active #dashboard-stage:not(.layout-clock-only) .area-clock {
+      order: 0;
+    }
+    body.is-mobile-view.mobile-chat-only.single-chat-active #dashboard-stage:not(.layout-clock-only) .ref-clock-stage {
+      --clock-base-size: clamp(2.5rem, 9vw, 4.6rem);
+    }
+    body.is-mobile-view.mobile-chat-only.single-chat-active .platform-column,
     body.is-mobile-view.mobile-chat-only.single-chat-active .chat-slot {
-      height: calc(100vh - 190px);
-      min-height: 360px;
+      height: 100%;
+      min-height: 0;
     }
 
     /* Preview Mobile Frame when toggled on Desktop */
@@ -568,27 +640,31 @@
     /* ==================== FLOATING HUD BAR ==================== */
     #top-hud {
       position: fixed;
-      top: 12px;
+      top: 10px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) translateY(0);
       z-index: 40;
       display: flex;
       align-items: center;
       gap: 6px;
       padding: 5px 7px;
       border-radius: 9999px;
-      background: rgba(12, 12, 16, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(14, 14, 20, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.11);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      opacity: 0.45;
-      transition: opacity 0.28s ease, background 0.28s ease, transform 0.28s ease;
+      opacity: 0.94;
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease;
     }
     #top-hud:hover,
-    #top-hud:focus-within,
-    body.is-mobile-view #top-hud {
+    #top-hud:focus-within {
       opacity: 1;
-      background: rgba(14, 14, 20, 0.82);
+      background: rgba(16, 16, 24, 0.92);
+    }
+    #top-hud.hud-auto-hidden {
+      opacity: 0 !important;
+      transform: translateX(-50%) translateY(-16px) !important;
+      pointer-events: none !important;
     }
 
     .hud-btn {
@@ -1969,15 +2045,22 @@
             showTwChat = (state.mobileChatMode === 'both' || state.mobileChatMode === 'twitch');
             showYtCol = showYtChat;
             showTwCol = showTwChat;
-            document.body.classList.toggle('single-chat-active', (showYtChat !== showTwChat));
+            const bothSideBySide = (showYtChat && showTwChat);
+            const singleOnly = (showYtChat !== showTwChat);
+            document.body.classList.toggle('mobile-dual-split', bothSideBySide);
+            document.body.classList.toggle('single-chat-active', singleOnly);
+            document.body.classList.toggle('single-chat-tw', singleOnly && showTwChat);
           } else {
-            document.body.classList.remove('single-chat-active');
+            document.body.classList.remove('single-chat-active', 'single-chat-tw');
             showYtVid = state.ytEnabled && (state.mobileStreamMode === 'both' || state.mobileStreamMode === 'youtube');
             showTwVid = state.twEnabled && (state.mobileStreamMode === 'both' || state.mobileStreamMode === 'twitch');
             showYtChat = state.ytEnabled && state.ytChatVisible && (state.mobileChatMode === 'both' || state.mobileChatMode === 'youtube');
             showTwChat = state.twEnabled && state.twChatVisible && (state.mobileChatMode === 'both' || state.mobileChatMode === 'twitch');
             showYtCol = showYtVid || showYtChat;
             showTwCol = showTwVid || showTwChat;
+            // In mobile compact mode (Compact Both or either compact with both columns visible), show PC-style side-by-side around the clock!
+            const useSplit = (showYtCol && showTwCol) && (state.ytCompact || state.twCompact);
+            document.body.classList.toggle('mobile-dual-split', useSplit);
           }
 
           colYT.classList.toggle('is-hidden', !showYtCol);
@@ -2004,7 +2087,7 @@
         hudMobChat.classList.remove('hidden');
         hudMobChat.classList.toggle('active', deskChatOnly);
         hudMobChatCycle.classList.add('hidden');
-        document.body.classList.remove('mobile-chat-only', 'single-chat-active');
+        document.body.classList.remove('mobile-chat-only', 'single-chat-active', 'single-chat-tw', 'mobile-dual-split');
 
         const ytShowVidBtn = document.getElementById('yt-show-vid-btn');
         const twShowVidBtn = document.getElementById('tw-show-vid-btn');
@@ -2901,8 +2984,43 @@
         window.addEventListener('resize', applyLayout);
       }
 
+      // ==================== TOP BAR 3-SECOND AUTO-HIDE (PC & MOBILE) ====================
+      let hudHideTimer = null;
+      let isHoveringHud = false;
+      const topHudEl = document.getElementById('top-hud');
+
+      function scheduleHudHide() {
+        if (hudHideTimer) clearTimeout(hudHideTimer);
+        hudHideTimer = setTimeout(() => {
+          const drawerOpen = document.getElementById('settings-drawer').classList.contains('open');
+          if (!isHoveringHud && !drawerOpen) {
+            topHudEl.classList.add('hud-auto-hidden');
+          }
+        }, 3000);
+      }
+
+      function revealHud() {
+        topHudEl.classList.remove('hud-auto-hidden');
+        scheduleHudHide();
+      }
+
+      topHudEl.addEventListener('mouseenter', () => {
+        isHoveringHud = true;
+        topHudEl.classList.remove('hud-auto-hidden');
+        if (hudHideTimer) clearTimeout(hudHideTimer);
+      });
+      topHudEl.addEventListener('mouseleave', () => {
+        isHoveringHud = false;
+        scheduleHudHide();
+      });
+
+      ['mousemove', 'mousedown', 'touchstart', 'pointerdown', 'keydown'].forEach(evt => {
+        document.addEventListener(evt, revealHud, { passive: true });
+      });
+
       // ==================== INIT ====================
       updateISTClock();
+      scheduleHudHide();
       setInterval(() => { if (!document.hidden) updateISTClock(); }, 1000);
       bindEvents();
       syncSettingsUI();
