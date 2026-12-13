@@ -19,6 +19,11 @@
       --bg-dim: 0.35;
       --bg-blur: 0px;
       --col-width: 1fr;
+      --yt-col-fr: 1fr;
+      --tw-col-fr: 1fr;
+      --yt-min-w: 280px;
+      --tw-min-w: 280px;
+      --compact-factor: 0.70;
     }
 
     * {
@@ -278,7 +283,7 @@
 
     /* DESKTOP MODE A: DUAL STREAM (YouTube Col | Central Clock | Twitch Col) */
     #dashboard-stage.layout-dual {
-      grid-template-columns: minmax(280px, var(--col-width)) minmax(230px, 0.74fr) minmax(280px, var(--col-width));
+      grid-template-columns: minmax(var(--yt-min-w), var(--yt-col-fr)) minmax(230px, 0.74fr) minmax(var(--tw-min-w), var(--tw-col-fr));
       grid-template-areas: "youtube clock twitch";
       align-items: stretch;
     }
@@ -288,22 +293,22 @@
 
     /* DESKTOP MODE B: SINGLE STREAM (Stream Col on one side, Clock on opposite side) */
     #dashboard-stage.layout-single-yt-clock-right {
-      grid-template-columns: minmax(420px, 1.45fr) minmax(300px, 1fr);
+      grid-template-columns: minmax(var(--yt-min-w), var(--yt-col-fr)) minmax(300px, 1fr);
       grid-template-areas: "youtube clock";
       align-items: stretch;
     }
     #dashboard-stage.layout-single-yt-clock-left {
-      grid-template-columns: minmax(300px, 1fr) minmax(420px, 1.45fr);
+      grid-template-columns: minmax(300px, 1fr) minmax(var(--yt-min-w), var(--yt-col-fr));
       grid-template-areas: "clock youtube";
       align-items: stretch;
     }
     #dashboard-stage.layout-single-tw-clock-left {
-      grid-template-columns: minmax(300px, 1fr) minmax(420px, 1.45fr);
+      grid-template-columns: minmax(300px, 1fr) minmax(var(--tw-min-w), var(--tw-col-fr));
       grid-template-areas: "clock twitch";
       align-items: stretch;
     }
     #dashboard-stage.layout-single-tw-clock-right {
-      grid-template-columns: minmax(420px, 1.45fr) minmax(300px, 1fr);
+      grid-template-columns: minmax(var(--tw-min-w), var(--tw-col-fr)) minmax(300px, 1fr);
       grid-template-areas: "twitch clock";
       align-items: stretch;
     }
@@ -338,6 +343,36 @@
 
     .platform-column.is-hidden {
       display: none !important;
+    }
+
+    .platform-column.is-compact {
+      gap: 8px;
+      align-self: center;
+      height: 86%;
+    }
+    .platform-column.is-compact .panel-header {
+      padding: 4px 10px;
+      font-size: 10px;
+    }
+    .platform-column.is-compact .stream-slot {
+      min-height: 135px;
+      border-radius: 13px;
+    }
+    .platform-column.is-compact .chat-slot {
+      min-height: 135px;
+      border-radius: 13px;
+    }
+    body.is-mobile-view .platform-column.is-compact {
+      height: auto;
+      align-self: stretch;
+    }
+    body.is-mobile-view .platform-column.is-compact .stream-slot {
+      min-height: 145px;
+      max-height: 200px;
+    }
+    body.is-mobile-view .platform-column.is-compact .chat-slot {
+      height: 30vh;
+      min-height: 185px;
     }
 
     /* Stream Video Box (TOP) */
@@ -682,6 +717,9 @@
               <span id="yt-stream-title" class="truncate text-zinc-400 font-normal"></span>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button id="yt-compact-btn" class="p-1 rounded hover:bg-white/10 text-zinc-400 hover:text-white transition" title="Toggle Compact YouTube Side">
+                <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+              </button>
               <button id="yt-quick-edit-btn" class="p-1 rounded hover:bg-white/10 text-zinc-400 hover:text-white transition" title="Change YouTube Stream">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               </button>
@@ -738,6 +776,9 @@
               <span id="tw-stream-title" class="truncate text-zinc-400 font-normal"></span>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
+              <button id="tw-compact-btn" class="p-1 rounded hover:bg-white/10 text-zinc-400 hover:text-white transition" title="Toggle Compact Twitch Side">
+                <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+              </button>
               <button id="tw-quick-edit-btn" class="p-1 rounded hover:bg-white/10 text-zinc-400 hover:text-white transition" title="Change Twitch Channel">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               </button>
@@ -913,6 +954,27 @@
             <button id="btn-apply-tw" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium transition">Connect Twitch</button>
             <button id="btn-demo-tw" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-200 text-xs font-medium transition">Load Sample (lofi_girl)</button>
             <button id="btn-clear-tw" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 text-xs transition ml-auto">Clear</button>
+          </div>
+        </div>
+
+        <!-- Compact Side Sizing -->
+        <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-white">Compact Side Size</span>
+            <span class="text-[10.5px] text-zinc-400">Shrink YT, Twitch, or both</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-compact-preset="none" class="compact-preset-btn py-2 px-2.5 rounded-xl border border-white/10 text-xs font-medium hover:bg-white/10 transition">Normal (Full)</button>
+            <button data-compact-preset="youtube" class="compact-preset-btn py-2 px-2.5 rounded-xl border border-white/10 text-xs font-medium hover:bg-white/10 transition">Compact YouTube</button>
+            <button data-compact-preset="twitch" class="compact-preset-btn py-2 px-2.5 rounded-xl border border-white/10 text-xs font-medium hover:bg-white/10 transition">Compact Twitch</button>
+            <button data-compact-preset="both" class="compact-preset-btn py-2 px-2.5 rounded-xl border border-white/10 text-xs font-medium hover:bg-white/10 transition">Compact Both</button>
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-zinc-300">Compact Size Scale</span>
+              <span id="val-compact-scale" class="text-fuchsia-300 font-mono">70%</span>
+            </div>
+            <input type="range" id="opt-compact-scale" min="52" max="90" step="2" />
           </div>
         </div>
 
@@ -1196,6 +1258,10 @@
         twInput: '',
         twEnabled: true,
         twChatVisible: true,
+
+        ytCompact: false,
+        twCompact: false,
+        compactScale: 70,
 
         streamRatio: 48,
         embedDomain: (window.location.hostname && window.location.hostname !== '') ? window.location.hostname : 'localhost',
@@ -1661,6 +1727,15 @@
         root.setProperty('--chat-scale', (state.chatScale / 100).toFixed(2));
         root.setProperty('--col-width', state.colWidth + 'fr');
         root.setProperty('--clock-scale', state.clockScale);
+        const cf = (state.compactScale || 70) / 100;
+        root.setProperty('--compact-factor', cf.toFixed(2));
+
+        colYT.classList.toggle('is-compact', !!state.ytCompact);
+        colTW.classList.toggle('is-compact', !!state.twCompact);
+        const ytCompBtn = document.getElementById('yt-compact-btn');
+        const twCompBtn = document.getElementById('tw-compact-btn');
+        if (ytCompBtn) ytCompBtn.classList.toggle('text-fuchsia-400', !!state.ytCompact);
+        if (twCompBtn) twCompBtn.classList.toggle('text-fuchsia-400', !!state.twCompact);
 
         document.getElementById('yt-chat-body').classList.toggle('blend-lighten', state.chatBlend);
         document.getElementById('tw-chat-body').classList.toggle('blend-lighten', state.chatBlend);
@@ -1753,6 +1828,12 @@
         }
 
         if (effectiveMode === 'dual') {
+          const ytFr = state.ytCompact ? (state.colWidth * cf) : state.colWidth;
+          const twFr = state.twCompact ? (state.colWidth * cf) : state.colWidth;
+          root.setProperty('--yt-col-fr', ytFr.toFixed(3) + 'fr');
+          root.setProperty('--tw-col-fr', twFr.toFixed(3) + 'fr');
+          root.setProperty('--yt-min-w', state.ytCompact ? '210px' : '280px');
+          root.setProperty('--tw-min-w', state.twCompact ? '210px' : '280px');
           stage.classList.add('layout-dual');
           colYT.classList.remove('is-hidden');
           colTW.classList.remove('is-hidden');
@@ -1761,6 +1842,9 @@
           ytChatSlot.classList.toggle('is-hidden', !state.ytChatVisible);
           twChatSlot.classList.toggle('is-hidden', !state.twChatVisible);
         } else if (effectiveMode === 'single-yt') {
+          const ytFr = state.ytCompact ? (1.45 * cf) : 1.45;
+          root.setProperty('--yt-col-fr', ytFr.toFixed(3) + 'fr');
+          root.setProperty('--yt-min-w', state.ytCompact ? '280px' : '420px');
           const clockLeft = state.clockPos === 'left';
           stage.classList.add(clockLeft ? 'layout-single-yt-clock-left' : 'layout-single-yt-clock-right');
           colYT.classList.remove('is-hidden');
@@ -1768,6 +1852,9 @@
           ytStreamSlot.classList.remove('is-hidden');
           ytChatSlot.classList.toggle('is-hidden', !state.ytChatVisible);
         } else if (effectiveMode === 'single-tw') {
+          const twFr = state.twCompact ? (1.45 * cf) : 1.45;
+          root.setProperty('--tw-col-fr', twFr.toFixed(3) + 'fr');
+          root.setProperty('--tw-min-w', state.twCompact ? '280px' : '420px');
           const clockRight = state.clockPos === 'right';
           stage.classList.add(clockRight ? 'layout-single-tw-clock-right' : 'layout-single-tw-clock-left');
           colYT.classList.add('is-hidden');
@@ -1932,6 +2019,19 @@
         document.getElementById('opt-yt-input').value = state.ytInput;
         document.getElementById('opt-tw-enabled').checked = state.twEnabled;
         document.getElementById('opt-tw-input').value = state.twInput;
+        const compactPreset = (state.ytCompact && state.twCompact) ? 'both'
+          : state.ytCompact ? 'youtube'
+          : state.twCompact ? 'twitch'
+          : 'none';
+        document.querySelectorAll('.compact-preset-btn').forEach(b => {
+          const active = b.dataset.compactPreset === compactPreset;
+          b.classList.toggle('border-fuchsia-400', active);
+          b.classList.toggle('bg-white/10', active);
+          b.classList.toggle('text-white', active);
+        });
+        document.getElementById('opt-compact-scale').value = state.compactScale;
+        document.getElementById('val-compact-scale').textContent = state.compactScale + '%';
+
         document.getElementById('opt-stream-ratio').value = state.streamRatio;
         document.getElementById('val-stream-ratio').textContent = `${state.streamRatio}% / ${100 - state.streamRatio}%`;
         document.getElementById('opt-embed-domain').value = state.embedDomain;
@@ -2041,7 +2141,39 @@
           showToast(state.mobileChatOnly ? 'Mobile Chat-Only Mode ON' : 'Mobile Chat-Only Mode OFF');
         });
 
-        // Quick edit icons in panel headers
+        // Quick compact & edit icons in panel headers
+        document.getElementById('yt-compact-btn').addEventListener('click', () => {
+          state.ytCompact = !state.ytCompact;
+          syncSettingsUI();
+          applyAll();
+          showToast(state.ytCompact ? 'YouTube side compacted' : 'YouTube side restored to full size');
+        });
+        document.getElementById('tw-compact-btn').addEventListener('click', () => {
+          state.twCompact = !state.twCompact;
+          syncSettingsUI();
+          applyAll();
+          showToast(state.twCompact ? 'Twitch side compacted' : 'Twitch side restored to full size');
+        });
+
+        document.querySelectorAll('.compact-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = btn.dataset.compactPreset;
+            state.ytCompact = (p === 'youtube' || p === 'both');
+            state.twCompact = (p === 'twitch' || p === 'both');
+            syncSettingsUI();
+            applyAll();
+            const labels = { none: 'Both sides set to normal size', youtube: 'YouTube side compacted', twitch: 'Twitch side compacted', both: 'Both sides compacted' };
+            showToast(labels[p]);
+          });
+        });
+
+        document.getElementById('opt-compact-scale').addEventListener('input', (e) => {
+          state.compactScale = parseInt(e.target.value, 10);
+          document.getElementById('val-compact-scale').textContent = state.compactScale + '%';
+          applyLayout();
+          saveState();
+        });
+
         document.getElementById('yt-quick-edit-btn').addEventListener('click', () => openSettings('streams'));
         document.getElementById('tw-quick-edit-btn').addEventListener('click', () => openSettings('streams'));
         document.getElementById('yt-chat-reload').addEventListener('click', () => {
