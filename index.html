@@ -869,7 +869,11 @@
           <div class="panel-header">
             <div class="flex items-center gap-2 min-w-0">
               <i data-lucide="message-circle" class="w-3.5 h-3.5 text-red-400 flex-shrink-0"></i>
-              <span class="font-medium text-zinc-200 uppercase tracking-wider">YouTube Chat</span>
+              <span id="yt-chat-label" class="font-medium text-zinc-200 uppercase tracking-wider truncate">YouTube Chat</span>
+              <span id="yt-viewer-badge" class="hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-red-500/15 border border-red-500/25 text-[10px] font-mono text-red-300 flex-shrink-0" title="YouTube Live Viewers">
+                <i data-lucide="eye" class="w-2.5 h-2.5"></i>
+                <span id="yt-viewer-count">--</span>
+              </span>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
               <button id="yt-show-vid-btn" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/20 hover:bg-red-500/35 text-[10.5px] text-red-200 transition" title="Show YouTube Video Player">
@@ -935,7 +939,11 @@
           <div class="panel-header">
             <div class="flex items-center gap-2 min-w-0">
               <i data-lucide="message-square" class="w-3.5 h-3.5 text-purple-400 flex-shrink-0"></i>
-              <span class="font-medium text-zinc-200 uppercase tracking-wider">Twitch Chat</span>
+              <span id="tw-chat-label" class="font-medium text-zinc-200 uppercase tracking-wider truncate">Twitch Chat</span>
+              <span id="tw-viewer-badge" class="hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/25 text-[10px] font-mono text-purple-300 flex-shrink-0" title="Twitch Live Viewers">
+                <i data-lucide="eye" class="w-2.5 h-2.5"></i>
+                <span id="tw-viewer-count">--</span>
+              </span>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
               <button id="tw-show-vid-btn" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/20 hover:bg-purple-500/35 text-[10.5px] text-purple-200 transition" title="Show Twitch Video Player">
@@ -1250,6 +1258,65 @@
             <button data-density="spacious" class="density-opt py-2 rounded-xl border border-white/10 text-xs font-medium hover:bg-white/10 transition">Spacious</button>
           </div>
         </div>
+
+        <!-- Live Viewer Count on Chat Headers -->
+        <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-white">Show Live Viewer Count on Chat</div>
+              <div class="text-[11px] text-zinc-400">Displays live watching count badge in chat headers (updates every 30s)</div>
+            </div>
+            <input type="checkbox" id="opt-show-viewers" class="w-4 h-4 accent-fuchsia-500" />
+          </label>
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-medium text-zinc-300">YouTube Data API v3 Key (Optional — for YouTube live viewer count)</label>
+            <div class="flex gap-2">
+              <input id="opt-yt-api-key" type="password" placeholder="AIza... (stored only in your browser)" class="flex-1 px-3 py-2 rounded-lg bg-black/50 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-400" />
+              <button id="btn-save-yt-key" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white font-medium transition">Save</button>
+            </div>
+            <p class="text-[10.5px] text-zinc-500 leading-relaxed">
+              Twitch viewer counts fetch automatically via public DecAPI when live. YouTube requires a free Google Cloud YouTube Data API v3 key to read live concurrent viewers.
+            </p>
+          </div>
+        </div>
+
+        <!-- Third-Party Chat Embeds -->
+        <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3.5">
+          <div>
+            <div class="text-xs font-semibold text-white">Third-Party Chat Embeds</div>
+            <div class="text-[11px] text-zinc-400">Use StreamElements, Streamlabs, Social Stream Ninja, Restream, or Casterlabs URLs instead of default embeds</div>
+          </div>
+
+          <!-- Left / YouTube Chat Source -->
+          <div class="space-y-2 pt-1 border-t border-white/10">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-red-300">Left Chat (YouTube Slot)</span>
+              <select id="opt-yt-chat-source" class="px-2.5 py-1 rounded-lg bg-black/60 border border-white/15 text-[11px] text-white focus:outline-none">
+                <option value="official" class="bg-zinc-950">Official YouTube Chat</option>
+                <option value="custom" class="bg-zinc-950">Third-Party Embed URL</option>
+              </select>
+            </div>
+            <div id="yt-custom-chat-box" class="hidden flex gap-2">
+              <input id="opt-yt-custom-chat-url" type="text" placeholder="https://streamelements.com/overlay/... or custom chat URL" class="flex-1 px-3 py-2 rounded-lg bg-black/50 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-400" />
+              <button id="btn-apply-yt-custom-chat" class="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-xs text-white font-medium transition">Apply</button>
+            </div>
+          </div>
+
+          <!-- Right / Twitch Chat Source -->
+          <div class="space-y-2 pt-2 border-t border-white/10">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-purple-300">Right Chat (Twitch Slot)</span>
+              <select id="opt-tw-chat-source" class="px-2.5 py-1 rounded-lg bg-black/60 border border-white/15 text-[11px] text-white focus:outline-none">
+                <option value="official" class="bg-zinc-950">Official Twitch Chat</option>
+                <option value="custom" class="bg-zinc-950">Third-Party Embed URL</option>
+              </select>
+            </div>
+            <div id="tw-custom-chat-box" class="hidden flex gap-2">
+              <input id="opt-tw-custom-chat-url" type="text" placeholder="https://streamlabs.com/widgets/chat-box/... or custom chat URL" class="flex-1 px-3 py-2 rounded-lg bg-black/50 border border-white/10 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-purple-400" />
+              <button id="btn-apply-tw-custom-chat" class="px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs text-white font-medium transition">Apply</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 4: CLOCK -->
@@ -1466,6 +1533,13 @@
         colWidth: 1.0,
         density: 'comfortable', // 'compact' | 'comfortable' | 'spacious'
 
+        showViewers: true,
+        ytApiKey: '',
+        ytChatSource: 'official', // 'official' | 'custom'
+        ytCustomChatUrl: '',
+        twChatSource: 'official', // 'official' | 'custom'
+        twCustomChatUrl: '',
+
         bgType: 'pure-oled', // 'pure-oled' | 'deep-oled' | 'gta-miami' | 'dark-gradient' | 'cyberpunk-neon' | 'minimal-abstract' | 'midnight-blue' | 'custom-image' | 'live-video' | 'live-gif' | 'live-youtube'
         bgCustomImage: '',
         bgLiveYoutubeId: '',
@@ -1631,6 +1705,89 @@
         if (dateEl.innerHTML !== dateHtml) dateEl.innerHTML = dateHtml;
       }
 
+      // ==================== LIVE VIEWER COUNTS ====================
+      function formatViewerNum(n) {
+        const num = parseInt(n, 10);
+        if (isNaN(num)) return null;
+        if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+        if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+        return String(num);
+      }
+
+      async function fetchLiveViewerCounts() {
+        const ytBadge = document.getElementById('yt-viewer-badge');
+        const ytCountEl = document.getElementById('yt-viewer-count');
+        const twBadge = document.getElementById('tw-viewer-badge');
+        const twCountEl = document.getElementById('tw-viewer-count');
+
+        if (!state.showViewers) {
+          ytBadge.classList.add('hidden');
+          twBadge.classList.add('hidden');
+          return;
+        }
+
+        // YouTube Concurrent Viewers (via optional user YouTube Data API v3 key)
+        const parsedYt = parseYouTube(state.ytInput);
+        if (parsedYt && parsedYt.type === 'video' && currentVisibility.ytChat) {
+          ytBadge.classList.remove('hidden');
+          if (!state.ytApiKey) {
+            ytCountEl.textContent = 'API key';
+            ytBadge.title = 'Add a free YouTube Data API v3 key in Settings → Chat to see live YouTube viewers';
+          } else {
+            try {
+              const url = `https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${encodeURIComponent(parsedYt.id)}&key=${encodeURIComponent(state.ytApiKey.trim())}`;
+              const res = await fetch(url);
+              if (res.ok) {
+                const data = await res.json();
+                const item = data.items && data.items[0];
+                const viewers = item && item.liveStreamingDetails && item.liveStreamingDetails.concurrentViewers;
+                if (viewers !== undefined && viewers !== null) {
+                  ytCountEl.textContent = formatViewerNum(viewers);
+                  ytBadge.title = `${Number(viewers).toLocaleString()} watching on YouTube`;
+                } else {
+                  ytCountEl.textContent = 'Offline';
+                  ytBadge.title = 'No active concurrent viewer count returned';
+                }
+              } else {
+                ytCountEl.textContent = 'Key err';
+                ytBadge.title = 'Check your YouTube Data API v3 key in Settings → Chat';
+              }
+            } catch (e) {
+              ytCountEl.textContent = '--';
+            }
+          }
+        } else {
+          ytBadge.classList.add('hidden');
+        }
+
+        // Twitch Live Viewers (via public DecAPI endpoint)
+        const twChannel = parseTwitch(state.twInput);
+        if (twChannel && currentVisibility.twChat) {
+          twBadge.classList.remove('hidden');
+          try {
+            const res = await fetch(`https://decapi.me/twitch/viewercount/${encodeURIComponent(twChannel)}`);
+            if (res.ok) {
+              const txt = (await res.text()).trim();
+              if (/^\d+$/.test(txt)) {
+                twCountEl.textContent = formatViewerNum(txt);
+                twBadge.title = `${Number(txt).toLocaleString()} watching ${twChannel} on Twitch`;
+              } else if (/offline/i.test(txt)) {
+                twCountEl.textContent = 'Offline';
+                twBadge.title = `${twChannel} is currently offline on Twitch`;
+              } else {
+                twCountEl.textContent = '--';
+              }
+            } else {
+              twCountEl.textContent = '--';
+            }
+          } catch (e) {
+            twCountEl.textContent = '--';
+          }
+        } else {
+          twBadge.classList.add('hidden');
+        }
+      }
+
       // ==================== YOUTUBE AVAILABILITY CHECK (oEmbed) ====================
       async function checkYouTubeAvailability(parsed) {
         const msgEl = document.getElementById('yt-detect-msg');
@@ -1733,8 +1890,13 @@
       function renderYouTubeChat(force) {
         const chatBody = document.getElementById('yt-chat-body');
         const popoutLink = document.getElementById('yt-popout-chat');
+        const chatLabel = document.getElementById('yt-chat-label');
         const parsed = parseYouTube(state.ytInput);
         const domain = (state.embedDomain || 'localhost').trim();
+        const isCustom = state.ytChatSource === 'custom';
+        const customUrl = (state.ytCustomChatUrl || '').trim();
+
+        if (chatLabel) chatLabel.textContent = isCustom ? 'Custom Chat (YT)' : 'YouTube Chat';
 
         if (!currentVisibility.ytChat) {
           if (renderedYtChatKey !== 'unmounted') {
@@ -1744,9 +1906,37 @@
           return;
         }
 
-        const key = `${parsed ? parsed.type + ':' + parsed.id : 'empty'}|${domain}`;
+        const key = isCustom
+          ? `custom|${customUrl}`
+          : `official|${parsed ? parsed.type + ':' + parsed.id : 'empty'}|${domain}`;
         if (!force && key === renderedYtChatKey) return;
         renderedYtChatKey = key;
+
+        if (isCustom) {
+          if (!/^https?:\/\//i.test(customUrl)) {
+            popoutLink.classList.add('hidden');
+            chatBody.innerHTML = `
+              <div class="h-full w-full flex flex-col items-center justify-center p-5 text-center gap-2 text-zinc-500">
+                <i data-lucide="link" class="w-5 h-5 opacity-60 text-red-400"></i>
+                <p class="text-xs text-zinc-200 font-medium">Third-Party Chat Ready</p>
+                <p class="text-[10.5px] text-zinc-400 max-w-[230px]">Open Settings → Chat and paste your StreamElements, Streamlabs, Social Stream Ninja, or Restream chat overlay URL.</p>
+              </div>
+            `;
+            lucide.createIcons();
+            return;
+          }
+          popoutLink.href = customUrl;
+          popoutLink.classList.remove('hidden');
+          chatBody.innerHTML = `
+            <iframe
+              src="${customUrl.replace(/"/g, '&quot;')}"
+              title="Third-Party YouTube Chat"
+              allowtransparency="true"
+              allow="autoplay; clipboard-write">
+            </iframe>
+          `;
+          return;
+        }
 
         if (!parsed) {
           popoutLink.classList.add('hidden');
@@ -1846,8 +2036,13 @@
       function renderTwitchChat(force) {
         const chatBody = document.getElementById('tw-chat-body');
         const popoutLink = document.getElementById('tw-popout-chat');
+        const chatLabel = document.getElementById('tw-chat-label');
         const channel = parseTwitch(state.twInput);
         const parent = (state.embedDomain || 'localhost').trim();
+        const isCustom = state.twChatSource === 'custom';
+        const customUrl = (state.twCustomChatUrl || '').trim();
+
+        if (chatLabel) chatLabel.textContent = isCustom ? 'Custom Chat (TW)' : 'Twitch Chat';
 
         if (!currentVisibility.twChat) {
           if (renderedTwChatKey !== 'unmounted') {
@@ -1857,9 +2052,37 @@
           return;
         }
 
-        const key = `${channel || 'empty'}|${parent}`;
+        const key = isCustom
+          ? `custom|${customUrl}`
+          : `official|${channel || 'empty'}|${parent}`;
         if (!force && key === renderedTwChatKey) return;
         renderedTwChatKey = key;
+
+        if (isCustom) {
+          if (!/^https?:\/\//i.test(customUrl)) {
+            popoutLink.classList.add('hidden');
+            chatBody.innerHTML = `
+              <div class="h-full w-full flex flex-col items-center justify-center p-5 text-center gap-2 text-zinc-500">
+                <i data-lucide="link" class="w-5 h-5 opacity-60 text-purple-400"></i>
+                <p class="text-xs text-zinc-200 font-medium">Third-Party Chat Ready</p>
+                <p class="text-[10.5px] text-zinc-400 max-w-[230px]">Open Settings → Chat and paste your StreamElements, Streamlabs, Social Stream Ninja, or Restream chat overlay URL.</p>
+              </div>
+            `;
+            lucide.createIcons();
+            return;
+          }
+          popoutLink.href = customUrl;
+          popoutLink.classList.remove('hidden');
+          chatBody.innerHTML = `
+            <iframe
+              src="${customUrl.replace(/"/g, '&quot;')}"
+              title="Third-Party Twitch Chat"
+              allowtransparency="true"
+              allow="autoplay; clipboard-write">
+            </iframe>
+          `;
+          return;
+        }
 
         if (!channel) {
           popoutLink.classList.add('hidden');
@@ -2380,6 +2603,16 @@
           b.classList.toggle('text-white', active);
         });
 
+        document.getElementById('opt-show-viewers').checked = !!state.showViewers;
+        document.getElementById('opt-yt-api-key').value = state.ytApiKey || '';
+        document.getElementById('opt-yt-chat-source').value = state.ytChatSource || 'official';
+        document.getElementById('opt-yt-custom-chat-url').value = state.ytCustomChatUrl || '';
+        document.getElementById('yt-custom-chat-box').classList.toggle('hidden', state.ytChatSource !== 'custom');
+
+        document.getElementById('opt-tw-chat-source').value = state.twChatSource || 'official';
+        document.getElementById('opt-tw-custom-chat-url').value = state.twCustomChatUrl || '';
+        document.getElementById('tw-custom-chat-box').classList.toggle('hidden', state.twChatSource !== 'custom');
+
         document.getElementById('opt-clock-scale').value = state.clockScale;
         document.getElementById('val-clock-scale').textContent = Math.round(state.clockScale * 100) + '%';
 
@@ -2412,6 +2645,7 @@
         applyLayout();
         renderYouTubePanels(!!forceEmbeds);
         renderTwitchPanels(!!forceEmbeds);
+        fetchLiveViewerCounts();
       }
 
       // ==================== SETTINGS DRAWER CONTROL ====================
@@ -2729,6 +2963,62 @@
           });
         });
 
+        // Viewer count & Third-party chat embed listeners
+        document.getElementById('opt-show-viewers').addEventListener('change', (e) => {
+          state.showViewers = e.target.checked;
+          saveState();
+          fetchLiveViewerCounts();
+        });
+        document.getElementById('btn-save-yt-key').addEventListener('click', () => {
+          state.ytApiKey = document.getElementById('opt-yt-api-key').value.trim();
+          saveState();
+          fetchLiveViewerCounts();
+          showToast(state.ytApiKey ? 'YouTube API key saved locally' : 'YouTube API key cleared');
+        });
+        document.getElementById('yt-viewer-badge').addEventListener('click', () => {
+          if (!state.ytApiKey) openSettings('chat');
+        });
+
+        document.getElementById('opt-yt-chat-source').addEventListener('change', (e) => {
+          state.ytChatSource = e.target.value;
+          syncSettingsUI();
+          saveState();
+          renderYouTubeChat(true);
+        });
+        document.getElementById('btn-apply-yt-custom-chat').addEventListener('click', () => {
+          const url = document.getElementById('opt-yt-custom-chat-url').value.trim();
+          if (url && !/^https?:\/\//i.test(url)) {
+            showToast('Enter a valid https:// third-party chat URL');
+            return;
+          }
+          state.ytCustomChatUrl = url;
+          state.ytChatSource = 'custom';
+          syncSettingsUI();
+          saveState();
+          renderYouTubeChat(true);
+          showToast('Left third-party chat applied');
+        });
+
+        document.getElementById('opt-tw-chat-source').addEventListener('change', (e) => {
+          state.twChatSource = e.target.value;
+          syncSettingsUI();
+          saveState();
+          renderTwitchChat(true);
+        });
+        document.getElementById('btn-apply-tw-custom-chat').addEventListener('click', () => {
+          const url = document.getElementById('opt-tw-custom-chat-url').value.trim();
+          if (url && !/^https?:\/\//i.test(url)) {
+            showToast('Enter a valid https:// third-party chat URL');
+            return;
+          }
+          state.twCustomChatUrl = url;
+          state.twChatSource = 'custom';
+          syncSettingsUI();
+          saveState();
+          renderTwitchChat(true);
+          showToast('Right third-party chat applied');
+        });
+
         // Clock options
         document.getElementById('opt-clock-scale').addEventListener('input', (e) => {
           state.clockScale = parseFloat(e.target.value);
@@ -3022,6 +3312,7 @@
       updateISTClock();
       scheduleHudHide();
       setInterval(() => { if (!document.hidden) updateISTClock(); }, 1000);
+      setInterval(() => { if (!document.hidden && state.showViewers) fetchLiveViewerCounts(); }, 30000);
       bindEvents();
       syncSettingsUI();
       applyAll(true);
